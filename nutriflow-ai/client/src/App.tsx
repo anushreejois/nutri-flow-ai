@@ -1,4 +1,3 @@
- 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 // Import your components
@@ -9,6 +8,7 @@ import About from "./pages/About";
 import HealthLibrary from "./pages/HealthLibrary";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Profile from "./pages/Profile"; // <--- Import the new Profile page
 import ProtectedRoute from "./components/ProtectedRoute"; // <--- Import the Bouncer
 
 function App() {
@@ -22,12 +22,22 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           
-          {/* --- LOCKED ROUTE (Only for Logged In Users) --- */}
+          {/* --- LOCKED ROUTES (Only for Logged In Users) --- */}
           <Route 
             path="/dashboard" 
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+          
+          {/* --- NEW PROFILE ROUTE --- */}
+          <Route 
+            path="/profile" 
+            element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             } 
           />

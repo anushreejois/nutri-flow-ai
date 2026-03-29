@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { motion } from "framer-motion";
-import { Heart, Users, ShieldCheck, Github, Linkedin } from "lucide-react";
+import { Heart, Users, ShieldCheck, Github, Linkedin, Cpu, Globe, Mail, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const About = () => {
   return (
@@ -22,6 +23,19 @@ const About = () => {
         <p className="text-xl text-sage-700 dark:text-sage-300 leading-relaxed max-w-2xl mx-auto">
           NutriFlow isn't just a diet app. It's an AI-powered companion that understands your biology, 
           syncing your nutrition and movement with your unique hormonal cycle.
+        </p>
+      </motion.div>
+
+      {/* --- NEW: OUR MISSION SECTION --- */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="max-w-4xl mx-auto bg-white dark:bg-sage-900/30 p-10 md:p-12 rounded-[2.5rem] border border-sage-100 dark:border-sage-800 shadow-sm mb-24 text-center"
+      >
+        <h2 className="text-2xl font-bold text-sage-900 dark:text-white mb-4">Our Mission</h2>
+        <p className="text-lg text-sage-600 dark:text-sage-400 leading-relaxed">
+          For too long, the fitness industry has ignored the female biological reality. Generic 30-day diets fail because they expect your body to be the same every day. We built NutriFlow to change the narrative—using cutting-edge AI to adapt to your Follicular, Ovulation, and Luteal phases, offering grace and precision when you need it most.
         </p>
       </motion.div>
 
@@ -48,7 +62,7 @@ const About = () => {
       </div>
 
       {/* 3. Team Section */}
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-5xl mx-auto mb-24">
         <motion.div 
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -75,11 +89,56 @@ const About = () => {
         </div>
       </div>
 
+      {/* --- NEW: TECHNOLOGY STACK SECTION --- */}
+      <div className="max-w-6xl mx-auto mb-24">
+        <motion.div 
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-3xl font-bold text-sage-900 dark:text-white">Powered by 2026 Tech</h2>
+          <p className="text-sage-600 dark:text-sage-400 mt-2">Built for speed, accuracy, and absolute privacy.</p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          <ValueCard 
+            icon={<Cpu size={32} />}
+            title="Groq Llama-3 Engine"
+            desc="Generating bio-individual meal plans in milliseconds using the world's fastest inference engine, ensuring your data is processed instantly."
+            delay={0.2}
+          />
+          <ValueCard 
+            icon={<Globe size={32} />}
+            title="Secure Data Vault"
+            desc="Your health and cycle data belongs to you. We use modern encryption to ensure your hormonal metrics remain entirely private."
+            delay={0.4}
+          />
+        </div>
+      </div>
+
+      {/* --- NEW: BOTTOM CTA --- */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="max-w-4xl mx-auto text-center p-12 bg-sage-800 dark:bg-sage-900 rounded-[2.5rem] text-white shadow-xl"
+      >
+        <Mail size={40} className="mx-auto text-sage-300 mb-6" />
+        <h2 className="text-3xl font-black mb-4">Want to get in touch?</h2>
+        <p className="text-sage-200 mb-8 max-w-lg mx-auto">
+          Whether you have feedback, want to collaborate, or just want to share your success story, our inbox is always open.
+        </p>
+        <Link to="/library" className="inline-flex items-center gap-2 bg-white text-sage-900 font-bold px-8 py-4 rounded-xl hover:bg-sage-100 transition-colors">
+          Read the Blog <ArrowRight size={18} />
+        </Link>
+      </motion.div>
+
     </div>
   );
 };
 
-// --- Animated Helper Components ---
+// --- Animated Helper Components (Unchanged Appearances) ---
 
 const ValueCard = ({ icon, title, desc, delay }: any) => (
   <motion.div 
@@ -87,8 +146,8 @@ const ValueCard = ({ icon, title, desc, delay }: any) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     transition={{ delay, duration: 0.5 }}
-    whileHover={{ y: -10, transition: { duration: 0.2 } }} // <--- THE HOVER EFFECT
-    className="p-8 bg-white dark:bg-sage-900/50 rounded-3xl border border-sage-100 dark:border-sage-800 shadow-sm hover:shadow-xl hover:border-sage-300 dark:hover:border-sage-600 transition-all cursor-default"
+    whileHover={{ y: -10, transition: { duration: 0.2 } }}
+    className="p-8 bg-white dark:bg-sage-900/50 rounded-3xl border border-sage-100 dark:border-sage-800 shadow-sm hover:shadow-xl hover:border-sage-300 dark:hover:border-sage-600 transition-all cursor-default h-full"
   >
     <div className="w-14 h-14 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center text-sage-600 dark:text-sage-200 mb-6">
       {icon}
@@ -104,7 +163,7 @@ const TeamCard = ({ name, role, image, delay }: any) => (
     whileInView={{ opacity: 1, x: 0 }}
     viewport={{ once: true }}
     transition={{ delay }}
-    whileHover={{ scale: 1.02 }} // <--- SCALE EFFECT
+    whileHover={{ scale: 1.02 }}
     className="flex items-center gap-6 p-6 bg-white dark:bg-gray-800 rounded-2xl border border-sage-100 dark:border-sage-700 hover:border-sage-400 dark:hover:border-sage-500 hover:shadow-lg transition-all"
   >
     <img src={image} alt={name} className="w-20 h-20 rounded-full shadow-md" />

@@ -1,7 +1,7 @@
  
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Sun, Moon,  LogOut } from "lucide-react"; 
+import { Menu, X, Sun, Moon, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Navbar = () => {
@@ -59,6 +59,11 @@ const Navbar = () => {
             <Link to="/about" className={linkStyle("/about")}>About</Link>
             <Link to="/library" className={linkStyle("/library")}>Library</Link>
             <Link to="/dashboard" className={linkStyle("/dashboard")}>Dashboard</Link>
+            
+            {/* NEW: PROFILE LINK (Only if logged in) */}
+            {user && (
+              <Link to="/profile" className={linkStyle("/profile")}>Profile</Link>
+            )}
             
             {/* TOGGLE SWITCH */}
             <button 
@@ -121,6 +126,11 @@ const Navbar = () => {
               <Link to="/about" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-900 dark:text-white">About</Link>
               <Link to="/library" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-900 dark:text-white">Library</Link>
               <Link to="/dashboard" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-900 dark:text-white">Dashboard</Link>
+              
+              {/* NEW: MOBILE PROFILE LINK */}
+              {user && (
+                <Link to="/profile" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-900 dark:text-white">Profile</Link>
+              )}
               
               <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
                 {user ? (

@@ -1,5 +1,6 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Activity, User, Scale, Ruler, Target, Heart, Sparkles, Venus, Mars } from "lucide-react";
 
@@ -9,16 +10,38 @@ interface HealthFormProps {
 }
 
 const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
+  // 1. Get the saved user info from local storage
+  const savedUser = JSON.parse(localStorage.getItem("userInfo") || "{}");
+
+  // 2. Initialize the state with the saved data from the Profile
   const [formData, setFormData] = useState({
-    gender: "female", // Default
-    age: "",
-    weight: "",
-    height: "",
-    cyclePhase: "follicular",
-    activityLevel: "moderate",
-    goal: "balance",
-    dietary: "none",
+    gender: savedUser.gender || "female", 
+    age: savedUser.age || "",
+    weight: savedUser.weight || "",
+    height: savedUser.height || "",
+    cyclePhase: "follicular", // Always default to this, as it changes constantly
+    activityLevel: savedUser.activityLevel || "moderate",
+    goal: savedUser.goal || "balance",
+    // Make sure we check both 'dietary' and 'dietaryPreference' just in case
+    dietary: savedUser.dietary || savedUser.dietaryPreference || "none",
   });
+
+  // 3. Optional: Sync state if the user updates profile while dashboard is open
+  useEffect(() => {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    if (userInfo && userInfo._id) {
+      setFormData((prev) => ({
+        ...prev,
+        gender: userInfo.gender || prev.gender,
+        age: userInfo.age || prev.age,
+        weight: userInfo.weight || prev.weight,
+        height: userInfo.height || prev.height,
+        activityLevel: userInfo.activityLevel || prev.activityLevel,
+        goal: userInfo.goal || prev.goal,
+        dietary: userInfo.dietary || userInfo.dietaryPreference || prev.dietary,
+      }));
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -40,8 +63,10 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
       className="max-w-3xl mx-auto"
     >
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-sage-900 dark:text-white mb-2">Generate Your Daily Plan</h2>
-        <p className="text-sage-600 dark:text-sage-400">Tell AI about your body today.</p>
+        <h2 className="text-2xl font-black text-sage-900 dark:text-white mb-2">Generate Your Daily Plan</h2>
+        <p className="text-sage-600 dark:text-sage-400">
+          {savedUser.age ? "Review your stats and generate your AI plan." : "Tell AI about your body today."}
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -74,15 +99,14 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
 
         {/* ROW 1: Basic Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <InputGroup icon={<User size={18} />} label="Age" name="age" type="number" placeholder="25" value={formData.age} onChange={handleChange} />
-          <InputGroup icon={<Scale size={18} />} label="Weight (kg)" name="weight" type="number" placeholder="60" value={formData.weight} onChange={handleChange} />
-          <InputGroup icon={<Ruler size={18} />} label="Height (cm)" name="height" type="number" placeholder="165" value={formData.height} onChange={handleChange} />
+          <InputGroup icon={<User size={18} />} label="Age" name="age" type="number" placeholder="25" value={formData.age} onChange={handleChange} required />
+          <InputGroup icon={<Scale size={18} />} label="Weight (kg)" name="weight" type="number" placeholder="60" value={formData.weight} onChange={handleChange} required />
+          <InputGroup icon={<Ruler size={18} />} label="Height (cm)" name="height" type="number" placeholder="165" value={formData.height} onChange={handleChange} required />
         </div>
 
         {/* ROW 2: Cycle & Activity (Conditional) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
           
-          {/* Only show Cycle Phase if Female */}
           <AnimatePresence>
             {formData.gender === "female" && (
               <motion.div
@@ -134,9 +158,9 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
             onChange={handleChange}
             options={[
               { value: "balance", label: "Hormonal Balance" },
-              { value: "weight_loss", label: "Sustainable Weight Loss" },
-              { value: "energy", label: "Boost Energy" },
-              { value: "muscle", label: "Build Muscle" },
+              { value: "lose", label: "Sustainable Weight Loss" },
+              { value: "gain", label: "Build Muscle / Gain Weight" },
+              { value: "maintain", label: "Maintain & Balance" },
             ]} 
           />
           <SelectGroup 
@@ -146,11 +170,12 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
             value={formData.dietary} 
             onChange={handleChange}
             options={[
-              { value: "none", label: "No Restrictions" },
+              { value: "standard", label: "Standard (No Restrictions)" },
               { value: "vegetarian", label: "Vegetarian" },
               { value: "vegan", label: "Vegan" },
-              { value: "gluten_free", label: "Gluten Free" },
+              { value: "pescatarian", label: "Pescatarian" },
               { value: "keto", label: "Keto / Low Carb" },
+              { value: "paleo", label: "Paleo" },
             ]} 
           />
         </div>
@@ -164,7 +189,7 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
           className={`w-full py-4 rounded-xl font-bold text-lg text-white shadow-xl transition-all flex items-center justify-center gap-3 ${
             isLoading 
               ? "bg-gray-400 cursor-not-allowed" 
-              : "bg-gradient-to-r from-sage-600 to-earth-500 hover:from-sage-700 hover:to-earth-600 shadow-sage-200 dark:shadow-none"
+              : "bg-gradient-to-r from-sage-600 to-earth-500 hover:from-sage-700 hover:to-earth-600"
           }`}
         >
           {isLoading ? (
@@ -188,7 +213,7 @@ const HealthForm = ({ onSubmit, isLoading }: HealthFormProps) => {
 
 // HELPER COMPONENTS
 const InputGroup = ({ icon, label, ...props }: any) => (
-  <div className="space-y-2">
+  <div className="space-y-2 w-full">
     <label className="text-sm font-bold text-sage-700 dark:text-sage-300 flex items-center gap-2">
       {icon} {label}
     </label>

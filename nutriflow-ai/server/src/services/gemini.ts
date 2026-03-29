@@ -1,73 +1,77 @@
-import { Request, Response } from 'express';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import dotenv from 'dotenv';
+import Groq from "groq-sdk";
+import dotenv from "dotenv";
 
 dotenv.config();
 
-// Initialize Gemini
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
-export const generatePlan = async (req: Request, res: Response) => {
-  try {
-    const { age, weight, height, gender, cyclePhase, activityLevel, goal, dietary } = req.body;
+export const generatePlan = async (userData: any) => {
+  let promptContent = "";
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    // --- CONSTRUCTING THE STRICT PROMPT ---
-    const prompt = `
+  // Check if we are adjusting an existing plan or creating a new one
+  if (typeof userData === 'string') {
+    // Input is the raw adjustment prompt from the route
+    promptContent = userData;
+  } else {
+    // Input is a user data object - construct the full nutrition prompt
+    const { age, weight, height, gender, cyclePhase, activityLevel, goal, dietary } = userData;
+    
+    promptContent = `
       Act as an expert nutritionist and hormonal health coach.
       
-      *** CRITICAL DIETARY RULE (MUST FOLLOW) ***
+      *** CRITICAL DIETARY RULE ***
       The user follows a "${dietary}" diet.
-      - If "vegetarian": NO meat, NO chicken, NO fish, NO seafood. Eggs and Dairy are OK.
-      - If "vegan": NO animal products at all (No dairy, no eggs, no meat, no honey).
-      - If "gluten_free": NO wheat, barley, or rye.
-      - If "keto": High fat, very low carb.
-      - If "none": Balanced omnivorous diet.
       
       *** USER PROFILE ***
-      - Gender: ${gender}
-      - Age: ${age}
-      - Weight: ${weight}kg
-      - Height: ${height}cm
-      - Activity Level: ${activityLevel}
-      - Goal: ${goal}
-      ${gender === 'female' ? `- Cycle Phase: ${cyclePhase} (Adjust nutrients for this phase)` : ''}
+      - Gender: ${gender}, Age: ${age}, Weight: ${weight}kg, Height: ${height}cm
+      - Activity: ${activityLevel}, Goal: ${goal}
+      ${gender === 'female' ? `- Cycle Phase: ${cyclePhase}` : ''}
 
-      *** TASK ***
-      Generate a 1-day meal plan (Breakfast, Lunch, Dinner, Snack) and a workout plan.
-      
       *** OUTPUT FORMAT (STRICT JSON ONLY) ***
-      Respond with ONLY a JSON object. Do not include markdown formatting (like \`\`\`json).
-      
-      The JSON structure must be:
       {
-        "summary": "A 2-sentence summary of why this plan fits their goal and phase.",
+        "summary": "2-sentence summary.",
         "meals": {
-          "breakfast": { "item": "Name of dish", "calories": 400, "benefits": "Why this matches the cycle phase/goal" },
-          "lunch": { "item": "Name of dish", "calories": 600, "benefits": "Nutritional benefit" },
-          "dinner": { "item": "Name of dish", "calories": 500, "benefits": "Hormone balance benefit" },
-          "snack": { "item": "Name of dish", "calories": 200, "benefits": "Energy boost benefit" }
+          "breakfast": { "item": "Name", "calories": 400, "benefits": "Why" },
+          "lunch": { "item": "Name", "calories": 600, "benefits": "Why" },
+          "dinner": { "item": "Name", "calories": 500, "benefits": "Why" },
+          "snack": { "item": "Name", "calories": 200, "benefits": "Why" }
         },
-        "workout": {
-          "type": "Yoga / HIIT / Strength / Cardio",
-          "duration": "30 mins",
-          "focus": "Brief description of the workout focus"
-        }
+        "workout": { "type": "Yoga/HIIT", "duration": "30 mins", "focus": "Focus description" }
       }
     `;
+  }
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    let text = response.text();
-    
-    // Cleanup JSON formatting just in case Gemini adds markdown
-    text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+  const models = ["llama-3.3-70b-versatile", "llama3-70b-8192"];
 
-    res.json(JSON.parse(text));
+  for (const model of models) {
+    try {
+      const completion = await groq.chat.completions.create({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content: "You are a world-class nutritionist. Respond ONLY with valid JSON. No conversational filler."
+          },
+          {
+            role: "user",
+            content: promptContent,
+          },
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      });
 
-  } catch (error) {
-    console.error("Error generating plan:", error);
-    res.status(500).json({ error: "Failed to generate plan" });
+      const responseText = completion.choices[0]?.message?.content;
+      if (!responseText) continue;
+
+      console.log(`✅ AI Response generated using: ${model}`);
+      return responseText;
+
+    } catch (error: any) {
+      console.warn(`⚠️ Model ${model} failed: ${error.message}`);
+      if (model === models[models.length - 1]) throw error;
+    }
   }
 };
